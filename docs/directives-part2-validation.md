@@ -145,6 +145,67 @@ Two findings from the French validation:
 1. The original French table used in the vector runs predated this
    validation and carried an invented `Illustration` term and no
    `Paragraphe`; both are corrected in this changeset.
+2. The notes-to-entry designation was English-structured: the template
+   pattern hardcoded the literal ` to entry` after the term word, and
+   French practice renders the whole designation differently
+   ("Note 1 à l'article 3.1" — the qualifier references the parent
+   article). RESOLVED by Fluent label catalogs: catalog values are
+   Fluent message patterns resolved by the fluent-min engine
+   (metanorma/docs#12, metanorma/ladl#22), so the designation
+   structure itself is language data — the French catalog carries
+   "Note { $n } à l'article" and the reference form "Note { $n } à
+   l'article { $parent }", embedding the parent where English reads
+   "Note 1 to entry". One profile serves every language; language
+   selection is catalog selection.
+
+## Location numbering versus reference style
+
+The Directives describe both faces of every location number: the
+numbering as assigned on the element (clause heading "4", note line
+"NOTE 1", formula tag "(1)") and the reference style used when the
+element is cited in text ("in accordance with Clause 4", "details as
+given in 4.1.1", "see 10.1, Formula (3)", "See Figure 6 b)"). ladl
+supports both as first-class data: every labeller declares a
+`template` (the assignment form) and a `global_template` (the
+reference form), and every vector expected map pins both faces as the
+`assignment` and `reference` keys. The ISO/IEC profile's reference
+forms reproduce the Directives' own usage: the term word appears on
+first-level references only (`Clause 4` but bare `4.1`; `Clause B.2`
+but bare `B.2.1`), figures and tables always carry their term word
+(`Figure A.6`, `Table B.1`), formulae carry "Formula" plus the
+parenthesised number (`Formula (3)`, `Formula (A.5)`), and notes and
+examples reference through the parent (`7.1, Note 2`, `Clause A.1,
+NOTE`).
+
+## Bilingual designations: English and French practice
+
+The Directives mandate the French designation terms for divisions:
+Table 1 gives Part/Partie, Clause/Article, Subclause/Paragraphe,
+Paragraph/Alinéa and Annex/Annexe. The numbering rules themselves are
+language-neutral — restart scopes, conditional counting, annex
+prefixes and the reference structure do not vary by language; only
+the term words do. In ladl, term words are `{key}` tokens resolved
+through the host document's i18n table with the English default
+vocabulary as fallback, so French practice is a host-data concern and
+the mechanism is already vector-proven: `vocab-tree-labels-fr` and
+`mn112a-tree-labels-fr` run the same documents through the French
+label table and reproduce French designations end to end.
+
+The French label table (`documents/labels-fr.json`) carries the
+Directives' Table 1 division terms — Article (clause), Paragraphe
+(subclause), Annexe (annex) — plus the French publishing terms Figure,
+Tableau, Formule and EXEMPLE (practice-sourced; the English-language
+online edition fetched for this validation does not print French
+terms for figure, table, formula and example). With that table the
+French run renders `Article 1`, bare `1.1`, `Annexe A`, `Tableau 1`,
+`Formule (1)` and `1.1, EXEMPLE` — the term-word-on-first-level
+reference rule holds unchanged in French.
+
+Two findings from the French validation:
+
+1. The original French table used in the vector runs predated this
+   validation and carried an invented `Illustration` term and no
+   `Paragraphe`; both are corrected in this changeset.
 2. The notes-to-entry designation is English-structured: the template
    pattern hardcodes the literal ` to entry` after the term word, and
    French practice renders the whole designation differently
