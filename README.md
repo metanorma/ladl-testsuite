@@ -64,7 +64,9 @@ key by element id with `assignment` and `reference` forms.
   resolved through the host labels dictionary with the English default
   vocabulary fallback. Two runs: `vocab-tree-labels.json` (no labels)
   and `vocab-tree-labels-fr.json` (labels from
-  `documents/labels-fr.json`: Article/Annexe/Illustration).
+  `documents/labels-fr.json`: the ISO/IEC Directives, Part 2 Table 1
+  French division terms — Article, Paragraphe, Annexe — plus the
+  French publishing terms Figure, Tableau, Formule, EXEMPLE).
 - `mn112a-tree` (`mn112a-label-style`, the MN 112-A worked profile —
   ISA-syntax LML fixture) — vocabulary term words throughout; notes
   inside subclauses bind the subclause note labeller and restart per
@@ -82,7 +84,11 @@ key by element id with `assignment` and `reference` forms.
   notes, `cycle_length` bijective two-digit tables) and builtin
   registry sequences: arabic-indic clause digits, Japanese numeral
   subclauses over the arabic-indic hierarchical path, Cyrillic upper
-  character sequence list items.
+  character sequence list items; and the four profile-declared
+  CharacterSequence expansion rules past their two-character base
+  lists — `repeat_label` (F, E, F, E), `double_character` (A, B, AA,
+  BB, AAA), `prepend_prefix` with prefix cycle (C, D, XC, XD, YC,
+  YD) and `append_suffix` with suffix cycle (G, H, GP, HP, GQ).
 
 ## Tools
 
