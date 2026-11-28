@@ -150,7 +150,7 @@ Two findings from the French validation:
    French practice renders the whole designation differently
    ("Note 1 à l'article 3.1" — the qualifier references the parent
    article). RESOLVED by Fluent label catalogs: catalog values are
-   Fluent message patterns resolved by the fluent-min engine
+   Fluent message patterns resolved by the rhoella engine
    (metanorma/docs#12, metanorma/ladl#22), so the designation
    structure itself is language data — the French catalog carries
    "Note { $n } à l'article" and the reference form "Note { $n } à
