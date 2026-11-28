@@ -6,7 +6,6 @@
 #
 # Usage: bundle exec ruby check_realization.rb <profile.lml> <profile.yaml>
 
-$LOAD_PATH.unshift("/tmp/ladl-main/lib")
 require "ladl"
 
 def instance_data(profile)

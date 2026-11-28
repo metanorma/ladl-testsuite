@@ -69,6 +69,20 @@ key by element id with `assignment` and `reference` forms.
   subclauses over the arabic-indic hierarchical path, Cyrillic upper
   character sequence list items.
 
+## Tools
+
+Run under the reference gem's bundle (`bundle exec ruby`, from a ladl
+gem checkout):
+
+- `tools/gen_vectors.rb <profile.lml> <document.json> <out.json>
+  [labels.json]` — regenerates an expected map from the reference over
+  the LML SSOT.
+- `tools/check_realization.rb <profile.lml> <profile.yaml>` — the
+  realization-equivalence guarantee (the Ruby reference must derive
+  identical instance data from both).
+- `tools/coverage.rb <profile.yaml> <documents-dir>` — reports declared
+  labellers never exercised by the vector documents.
+
 ## Sync
 
 Vectors are generated from the reference implementation's conformance
