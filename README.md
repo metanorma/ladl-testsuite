@@ -67,6 +67,13 @@ key by element id with `assignment` and `reference` forms.
   `documents/labels-fr.json`: the ISO/IEC Directives, Part 2 Table 1
   French division terms — Article, Paragraphe, Annexe — plus the
   French publishing terms Figure, Tableau, Formule, EXEMPLE).
+- **Label catalogs are Fluent messages.** Catalog values are Fluent
+  patterns resolved by the fluent-min semantics: `{ $n }`, `{ $pn }`,
+  `{ $parent }` and `{ $self }` placeables bind from the labeller
+  bindings, `{ message }` references resolve within the catalog,
+  depth is bounded, missing variables render as their own literal.
+  Language selection is catalog selection — the French run passes
+  `labels-fr.json` carrying the French messages.
 - `mn112a-tree` (`mn112a-label-style`, the MN 112-A worked profile —
   ISA-syntax LML fixture) — vocabulary term words throughout; notes
   inside subclauses bind the subclause note labeller and restart per
@@ -75,8 +82,11 @@ key by element id with `assignment` and `reference` forms.
   labellers and restart per annex clause; two annexes restart
   independently; notes to figures and tables restart per figure and
   table; notes to terminological entries are always numbered; notes to
-  entry term words resolve through the `note_to_entry` vocabulary key;
-  footnotes run sequentially; bibliography entries are numbered;
+  entry notes render through the `note_to_entry` catalog message
+  (`Note { $n } to entry` in the English default catalog, `Note
+  { $n } à l'article` in French, the reference form embedding the
+  parent); footnotes run sequentially; bibliography entries are
+  numbered;
   Introduction subclauses number `0.1`, `0.2`. Two runs (defaults +
   `labels-fr.json`).
 - `sequences-tree` (`mn112-sequences`) — profile-declared
