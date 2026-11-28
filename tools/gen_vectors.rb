@@ -23,6 +23,7 @@ def build(node)
 end
 
 profile_path, document_path, out_path, labels_path = ARGV
+labels_path = nil if labels_path.to_s.empty?
 profile = Ladl::ProfileLoader.load_file(profile_path)
 root = build(JSON.parse(File.read(document_path))["root"])
 labels = labels_path ? JSON.parse(File.read(labels_path)) : {}
