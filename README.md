@@ -44,12 +44,22 @@ key by element id with `assignment` and `reference` forms.
 - `multi-annex-tree` (`iso_iec_label_style`) — per-carrier counter
   restart across annexes (A.1, B.1); conditional plural templates for
   two notes / two examples under one clause (`NOTE 1`, `NOTE 2`); a
-  note inside an annex resolves no labeller and stays unlabeled
-  (absent from the expected map); annex subfigures resolve `%pn`
+  note inside an annex clause binds the annex note labeller and
+  restarts per annex clause; annex subfigures resolve `%pn`
   through the element-type fallback.
 - `list-levels-tree` (`iso_iec_label_style`) — four ordered list item
   levels (`a)`, `1)`, `i)`, `a)`), restart per parent item and per
   list; em-dash bullets for unordered items.
+- `directives-rules-tree` (`iso_iec_label_style`) — the ISO/IEC
+  Directives, Part 2 labeling categories on the aligned style: notes
+  restart per subclause (24.3); notes and examples inside annex
+  clauses restart per annex clause; notes to figures and tables
+  number independently and restart per figure and table (28.5.4,
+  29.5.1); notes to terminological entries are always numbered, even
+  a single one, and restart per entry (16.5.9); footnotes run
+  sequentially through the document (26.3); bibliography entries are
+  numbered `[n]` (21.4); the unnumbered Introduction numbers its
+  subclauses `0.1`, `0.2` (13.4).
 - `vocab-tree` (`vocab-label-style`) — term words are `{key}` tokens
   resolved through the host labels dictionary with the English default
   vocabulary fallback. Two runs: `vocab-tree-labels.json` (no labels)
@@ -61,7 +71,12 @@ key by element id with `assignment` and `reference` forms.
   subclause; annex subclauses label A.1.1 through the annex subclause
   labeller; notes and examples inside annex clauses bind the annex
   labellers and restart per annex clause; two annexes restart
-  independently. Two runs (defaults + `labels-fr.json`).
+  independently; notes to figures and tables restart per figure and
+  table; notes to terminological entries are always numbered; notes to
+  entry term words resolve through the `note_to_entry` vocabulary key;
+  footnotes run sequentially; bibliography entries are numbered;
+  Introduction subclauses number `0.1`, `0.2`. Two runs (defaults +
+  `labels-fr.json`).
 - `sequences-tree` (`mn112-sequences`) — profile-declared
   NumericSequence instances (`initial_value`/`increment` three-count
   notes, `cycle_length` bijective two-digit tables) and builtin
@@ -86,5 +101,9 @@ gem checkout):
 ## Sync
 
 Vectors are generated from the reference implementation's conformance
-runs. Runtime repos snapshot this repo (submodule or vendored copy) and
-their CI asserts full parity.
+runs (`tools/gen_vectors.rb` against the ladl reference on
+`origin/main`). `mn112a-label-style.lml` is the ladl reference's
+`spec/fixtures/iso_iec_label_style.lml` verbatim — the SSOT fixture;
+re-sync it whenever the fixture changes upstream. Runtime repos
+snapshot this repo (submodule or vendored copy) and their CI asserts
+full parity.

@@ -33,7 +33,7 @@ or a probe run of the reference engine (`tools/gen_vectors.rb`).
 | 15 | 22.4/27.4/28.4/29.4 — reference forms: "Clause 4", "4.1.1", "Clause B.2", "Figure A.6", "Table B.1", "Formula (A.5)" — the term word appears on first-level references only | the assignment/reference split: global templates carry `{term}` only where the Directives show the word (`Clause 1`, `Clause A.1`), bare numbers below (`1.1`, `A.1.1`) | every expected map carries both forms; the ISO reference rule is part of all vector sets | CONFORMING — matches the Directives' own usage verbatim |
 | 16 | 27.3 (9th ed. change) — an alternative clause-prefixed numbering system is permitted for formulae, figures and tables, provided it is consistent | the profile implements the default continuous system; the alternative is expressible as a profile variant (%pn with a clause carrier) but is not declared | n/a | N/A — permission, not requirement |
 
-## Deviations
+## Deviations (resolved in metanorma/ladl#19 and this changeset)
 
 ### D1 — note and example counters do not restart per subclause (24.3, Table 8)
 
@@ -41,52 +41,61 @@ The Directives: "Within a given clause or subclause, notes shall be
 numbered sequentially. The numbering restarts at each new subdivision."
 (Table 8: "numbering restarts for each new clause or subclause".)
 
-The ISO/IEC style binds the note and example labellers at the clause
-context only. A note inside a subclause walks up to the clause frame and
-joins the clause-level counter, so notes in sibling subclauses continue
-counting instead of restarting:
+The ISO/IEC style as it stood bound the note and example labellers at
+the clause context only. A note inside a subclause walked up to the
+clause frame and joined the clause-level counter, so notes in sibling
+subclauses continued counting instead of restarting:
 
 ```
 ISO/IEC style : c1_s1 note -> "NOTE 1", c1_s2 note -> "NOTE 2"   (wrong)
 MN 112-A      : c1_s1 note -> "NOTE",   c1_s2 note -> "NOTE"     (right)
 ```
 
-Probe: identical two-subclause document through
-`tools/gen_vectors.rb` against both profiles. MN 112-A already declares
-the fix (`SubclauseNoteLabeller` / `SubclauseExampleLabeller` bound to
-the subclause context) and conforms; `mn112a-tree` proves it
-(`c1_s1_n1` → `NOTE`, `c1_s2_n1` → `NOTE`).
+The reference fixture (the MN 112-A worked profile) already declared
+the correct labellers (`SubclauseNoteLabeller` /
+`SubclauseExampleLabeller` bound to the subclause context). This
+changeset aligns the testsuite ISO/IEC style with it: the probe
+document now labels `NOTE`, `NOTE` under the ISO style too, and
+`directives-rules-tree` pins the behavior (`c1_s1_n1` → `NOTE` with
+reference `1.1, NOTE`; `c1_s2_n1` → `NOTE` with reference `1.2, NOTE`).
 
-### D2 — notes and examples inside annexes are unlabeled (20.4, 24.3)
+### D2 — notes and examples inside annexes were unlabeled (20.4, 24.3)
 
 Annex clauses are subdivisions of the document exactly like body
 clauses, so the note and example rules apply inside them unchanged.
-The ISO/IEC style binds no note or example labeller at the annex clause
-context, so such notes resolve no labeller and stay unlabeled —
-multi-annex-tree carries `ax_a_n1` precisely to document this (it is
-absent from the expected map). MN 112-A conforms via
-`AnnexNoteLabeller` / `AnnexExampleLabeller` (mn112a-tree:
-`ax_a_c1_n1` → `NOTE 1`, annex-carrier restart across annexes A and B).
+The ISO/IEC style as it stood bound no note or example labeller at the
+annex clause context, so such notes resolved no labeller and stayed
+unlabeled. This changeset adds the annex note/example labellers to the
+testsuite style: multi-annex-tree's `ax_a_n1` now labels
+(`NOTE` / `Clause A.1, NOTE`), and directives-rules-tree pins the
+per-annex restart (`ax_a_c1_n1` → `Clause A.1, NOTE`; `ax_b_c1_n1` →
+`Clause B.1, NOTE`).
 
-Both deviations share one root cause: the ISO/IEC style predates the
-subclause/annex note-example labellers that MN 112-A models. The
-Directives-conformant worked profile is therefore MN 112-A, not the
-ISO/IEC style fixture.
+Both deviations shared one root cause: the testsuite ISO/IEC style
+predates the subclause/annex note-example labellers that the reference
+fixture (MN 112-A) models. With the alignment, the ISO/IEC style and
+the MN 112-A worked profile agree on note/example scoping.
 
-## Gaps — labeling the Directives specifies that no profile models
+## Gaps — now closed (metanorma/ladl#19)
 
-These are elements the Directives number that neither profile binds.
-They are extensions, not contradictions: adding them changes no
-existing label.
+The six labeling categories the Directives specify that no profile
+modeled are now declared in the reference fixture and in both
+testsuite profiles, each binding to its own element context:
 
-| Directives rule | Required behavior | Why it needs its own labeller |
+| Directives rule | Labeller | Vector evidence (directives-rules-tree) |
 |---|---|---|
-| 28.5.4 — notes to figures | numbered independently of text notes, restart per figure (`NOTE 1` even when the figure has one note... single note unnumbered, plural numbered) | text-note counters would leak across figures |
-| 29.5.1 — notes to tables | same, per table | same |
-| 16.5.9 — notes to entry | **always** numbered within each terminological entry, even a single one (`Note 1 to entry`) | the standard note templates render a single note unnumbered, which is wrong here |
-| 26.3 — footnotes | numbered sequentially throughout the document | document-wide counter, no per-subdivision restart |
-| 21.4 — bibliography entries | may be numbered (`[1]`, `[2]`) for cross-referencing | bracketed sequence, separate carrier |
-| 13.4 — Introduction subclauses | numbered `0.1`, `0.2`, … | zero-based start (expressible with `initial_value 0` but no binding exists) |
+| 28.5.4 — notes to figures | `FigureNoteLabeller`, restart per figure, single unnumbered | `Figure 1` → `NOTE 1`, `NOTE 2`; `Figure 2` → bare `NOTE` |
+| 29.5.1 — notes to tables | `TableNoteLabeller`, restart per table | `Table 1` → `NOTE 1`, `NOTE 2` |
+| 16.5.9 — notes to entry | `NoteToEntryLabeller`, always numbered, restart per entry | `2.1` → `Note 1 to entry`; `2.2` → `Note 1 to entry`, `Note 2 to entry` |
+| 26.3 — footnotes | `FootnoteLabeller`, sequential throughout the document | clauses 2 and 3 → `1`, `2` |
+| 21.4 — bibliography entries | `BibliographyItemLabeller`, bracketed numbers | `[1]`, `[2]` |
+| 13.4 — Introduction subclauses | `IntroductionSubclauseLabeller`, `0.n` under the unnumbered Introduction | `0.1`, `0.2` |
+
+The note-to-entry term word is its own vocabulary key
+(`note_to_entry` → "Note"), distinct from the text note `NOTE`, so
+host i18n tables can translate the Directives designation; the
+mn112a-tree French run resolves `{figure}` to "Illustration" while
+`note_to_entry` falls back to the English default.
 
 ## Conclusion
 
@@ -94,18 +103,10 @@ On every structural numbering rule — clauses, subclauses, annexes and
 their letter designations, per-annex restart, figures, subfigures,
 tables, formulae, list item ladders and dash bullets, and the reference
 forms — the ISO/IEC LADL profile conforms to the Directives, with
-vector-set evidence for each verdict. Two deviations exist, both in
-note/example scoping (D1, D2), and the MN 112-A worked profile already
-solves both. Six labeling categories of the Directives are not modeled
-by any profile.
-
-Proposed actions, pending owner ruling:
-
-1. Align the testsuite ISO/IEC style with MN 112-A's note/example
-   scoping (add the subclause and annex note/example labellers), or
-   declare MN 112-A the Directives-conformant profile and keep the ISO
-   fixture as the historical style — owner's call, since the fixture is
-   also the ladl reference `spec/fixtures` SSOT.
-2. Decide whether the six gap categories enter the profile set
-   (figure/table notes and notes-to-entry being the ones a Directives-
-   conformant renderer cannot label correctly today).
+vector-set evidence for each verdict. The two note/example scoping
+deviations (D1, D2) and the six unmodeled labeling categories are
+resolved: metanorma/ladl#19 declares the six gap labellers in the
+SSOT fixture, and this changeset aligns the testsuite profiles and
+pins every resolved behavior in the vector sets. The ISO/IEC LADL
+profile set now covers every labeling rule in the ISO/IEC Directives,
+Part 2 that a MN 112 labeling engine is responsible for.
