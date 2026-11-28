@@ -1,0 +1,111 @@
+# ISO/IEC Directives Part 2 validation — the ISO/IEC LADL profile
+
+Validated against the ISO/IEC Directives, Part 2: 2021 (ninth edition),
+"Principles and rules for the structure and drafting of ISO and IEC
+documents", online edition:
+https://www.iso.org/sites/directives/current/part2/index.xhtml
+
+Scope: every labeling rule in the Directives that a MN 112 labeling
+profile is responsible for, checked against the `iso_iec_label_style`
+profile (the testsuite ISO/IEC style) with the `mn112a-label-style`
+worked profile (the MN 112-A ISA-syntax fixture) as the comparison
+point. Evidence is either a committed vector set (`vectors/expected/`)
+or a probe run of the reference engine (`tools/gen_vectors.rb`).
+
+## Conformance matrix
+
+| # | Directives rule | Profile mechanism | Evidence | Verdict |
+|---|---|---|---|---|
+| 1 | 22.3.1 — clauses numbered with Arabic numerals starting with 1 (the Scope), continuous up to but excluding annexes | `ClauseLabeller`, decimal sequence, document-scoped carrier; annex clauses are separate labellers with per-annex carriers, so the body counter never sees them | golden-tree (`1`, `2`, …) | CONFORMING |
+| 2 | 22.3.2 — subclauses numbered by dotted extension, up to the fifth level | `SubclauseLabeller` `%pn.%n`; `%pn` resolves through the labeller ancestor chain, so each deeper level extends its parent's number and the counter keys on the parent hierarchy | golden-tree (`1.1`); mechanism supports depth 5 (vectors cover depth 2) | CONFORMING |
+| 3 | 20.4 — each annex designated by "Annex" + capital letter starting with A | `AnnexLabeller`, `alpha_upper` bijective sequence: A, B, … Z, AA, AB | golden-tree (`Annex A`); bijective behavior proven by the engine specs | CONFORMING |
+| 4 | 20.4 — annex clause/table/figure/formula numbers preceded by the annex letter + full stop, numbering restarts afresh with each annex | `AnnexClauseLabeller` etc. `%pn.%n` with the annex as carrier: A.1, B.1, Figure A.1, Table A.1, Formula (A.1) | multi-annex-tree (`A.1`, `B.1`, `Figure A.1`, `Figure B.1`, `Table A.1`, `Table B.1`, `(A.1)`, `(B.1)`) | CONFORMING |
+| 5 | 28.3.1 — figures numbered with Arabic numerals beginning with 1, continuous and independent of clauses and tables; a single figure is "Figure 1" | `FigureLabeller`, document-scoped carrier, unconditional `{figure} %n` | golden-tree (`Figure 1`), multi-annex-tree | CONFORMING |
+| 6 | 28.3.1 — annex figures restart, preceded by the annex letter | `AnnexFigureLabeller` `{figure} %pn.%n`, per-annex carrier | multi-annex-tree (`Figure A.1`, `Figure B.1`) | CONFORMING |
+| 7 | 28.3.2 — subfigures identified by lowercase letters, one level only | `SubfigureLabeller`, `alpha_lower`, template `%n)` → `a)`, `b)`; the subfigure type does not nest, so the one-level limit is structural | golden-tree, multi-annex-tree (`Figure A.1 a)`, `Figure A.1 b)`) | CONFORMING |
+| 8 | 29.3 — tables numbered continuously, independent of clauses and figures; annex tables restart with the annex letter | `TableLabeller` / `AnnexTableLabeller`, same carrier model as figures | golden-tree (`Table 1`), multi-annex-tree (`Table A.1`, `Table B.1`) | CONFORMING |
+| 9 | 27.3 — formulae numbered with Arabic numbers in parentheses starting with 1, continuous, independent of clauses/tables/figures; no subdivision such as (2a) permitted | `FormulaLabeller` `(%n)`; the profile declares no lettered-subdivision template | golden-tree (`(1)`), multi-annex-tree | CONFORMING |
+| 10 | 27.3 — annex formulae restart, preceded by the annex letter | `AnnexFormulaLabeller` `(%pn.%n)` | multi-annex-tree (`(A.1)`, `(B.1)`); the reference form `Formula (A.5)` matches 27.4's own example | CONFORMING |
+| 11 | 24.3 + Table 8 — notes: numbered if more than one (`NOTE 1`, `NOTE 2`), a single note unnumbered (`NOTE`) | conditional templates: `NOTE %n` when count > 1, unconditional `NOTE` fallback | multi-annex-tree (`NOTE 1`, `NOTE 2` under one clause; bare `NOTE` elsewhere) | CONFORMING (templates); see D1 for restart scope |
+| 12 | 25.3 — examples: same counting rules as notes (`EXAMPLE 1`, `EXAMPLE 2`; single unnumbered) | conditional templates, same mechanism | multi-annex-tree (`EXAMPLE 1`, `EXAMPLE 2`) | CONFORMING (templates); see D1 |
+| 13 | 23.3/23.4 — numbered lists restart at each new clause or subclause; list item identifiers unique within the subdivision | ordered list item labellers per level, counters keyed on the parent item/list | list-levels-tree (`a)`, `1)`, `i)`, `a)` with restart per parent item) | CONFORMING |
+| 14 | 23.3 — unnumbered lists use the dash | unordered item template `—` | list-levels-tree (em-dash bullets) | CONFORMING |
+| 15 | 22.4/27.4/28.4/29.4 — reference forms: "Clause 4", "4.1.1", "Clause B.2", "Figure A.6", "Table B.1", "Formula (A.5)" — the term word appears on first-level references only | the assignment/reference split: global templates carry `{term}` only where the Directives show the word (`Clause 1`, `Clause A.1`), bare numbers below (`1.1`, `A.1.1`) | every expected map carries both forms; the ISO reference rule is part of all vector sets | CONFORMING — matches the Directives' own usage verbatim |
+| 16 | 27.3 (9th ed. change) — an alternative clause-prefixed numbering system is permitted for formulae, figures and tables, provided it is consistent | the profile implements the default continuous system; the alternative is expressible as a profile variant (%pn with a clause carrier) but is not declared | n/a | N/A — permission, not requirement |
+
+## Deviations
+
+### D1 — note and example counters do not restart per subclause (24.3, Table 8)
+
+The Directives: "Within a given clause or subclause, notes shall be
+numbered sequentially. The numbering restarts at each new subdivision."
+(Table 8: "numbering restarts for each new clause or subclause".)
+
+The ISO/IEC style binds the note and example labellers at the clause
+context only. A note inside a subclause walks up to the clause frame and
+joins the clause-level counter, so notes in sibling subclauses continue
+counting instead of restarting:
+
+```
+ISO/IEC style : c1_s1 note -> "NOTE 1", c1_s2 note -> "NOTE 2"   (wrong)
+MN 112-A      : c1_s1 note -> "NOTE",   c1_s2 note -> "NOTE"     (right)
+```
+
+Probe: identical two-subclause document through
+`tools/gen_vectors.rb` against both profiles. MN 112-A already declares
+the fix (`SubclauseNoteLabeller` / `SubclauseExampleLabeller` bound to
+the subclause context) and conforms; `mn112a-tree` proves it
+(`c1_s1_n1` → `NOTE`, `c1_s2_n1` → `NOTE`).
+
+### D2 — notes and examples inside annexes are unlabeled (20.4, 24.3)
+
+Annex clauses are subdivisions of the document exactly like body
+clauses, so the note and example rules apply inside them unchanged.
+The ISO/IEC style binds no note or example labeller at the annex clause
+context, so such notes resolve no labeller and stay unlabeled —
+multi-annex-tree carries `ax_a_n1` precisely to document this (it is
+absent from the expected map). MN 112-A conforms via
+`AnnexNoteLabeller` / `AnnexExampleLabeller` (mn112a-tree:
+`ax_a_c1_n1` → `NOTE 1`, annex-carrier restart across annexes A and B).
+
+Both deviations share one root cause: the ISO/IEC style predates the
+subclause/annex note-example labellers that MN 112-A models. The
+Directives-conformant worked profile is therefore MN 112-A, not the
+ISO/IEC style fixture.
+
+## Gaps — labeling the Directives specifies that no profile models
+
+These are elements the Directives number that neither profile binds.
+They are extensions, not contradictions: adding them changes no
+existing label.
+
+| Directives rule | Required behavior | Why it needs its own labeller |
+|---|---|---|
+| 28.5.4 — notes to figures | numbered independently of text notes, restart per figure (`NOTE 1` even when the figure has one note... single note unnumbered, plural numbered) | text-note counters would leak across figures |
+| 29.5.1 — notes to tables | same, per table | same |
+| 16.5.9 — notes to entry | **always** numbered within each terminological entry, even a single one (`Note 1 to entry`) | the standard note templates render a single note unnumbered, which is wrong here |
+| 26.3 — footnotes | numbered sequentially throughout the document | document-wide counter, no per-subdivision restart |
+| 21.4 — bibliography entries | may be numbered (`[1]`, `[2]`) for cross-referencing | bracketed sequence, separate carrier |
+| 13.4 — Introduction subclauses | numbered `0.1`, `0.2`, … | zero-based start (expressible with `initial_value 0` but no binding exists) |
+
+## Conclusion
+
+On every structural numbering rule — clauses, subclauses, annexes and
+their letter designations, per-annex restart, figures, subfigures,
+tables, formulae, list item ladders and dash bullets, and the reference
+forms — the ISO/IEC LADL profile conforms to the Directives, with
+vector-set evidence for each verdict. Two deviations exist, both in
+note/example scoping (D1, D2), and the MN 112-A worked profile already
+solves both. Six labeling categories of the Directives are not modeled
+by any profile.
+
+Proposed actions, pending owner ruling:
+
+1. Align the testsuite ISO/IEC style with MN 112-A's note/example
+   scoping (add the subclause and annex note/example labellers), or
+   declare MN 112-A the Directives-conformant profile and keep the ISO
+   fixture as the historical style — owner's call, since the fixture is
+   also the ladl reference `spec/fixtures` SSOT.
+2. Decide whether the six gap categories enter the profile set
+   (figure/table notes and notes-to-entry being the ones a Directives-
+   conformant renderer cannot label correctly today).
