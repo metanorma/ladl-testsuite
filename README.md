@@ -28,6 +28,30 @@ outputs:
 A conforming engine loads the profile, labels the document tree, and
 reproduces the expected map exactly.
 
+## Vector sets
+
+All document vectors run against `iso_iec_label_style.yaml` unless
+stated otherwise. Expected maps key by element id with `assignment`
+and `reference` forms.
+
+- `golden-tree` — the MN 112 worked golden document: clauses with
+  subclauses, figures, tables, formulas, list items, notes, examples,
+  annexes with children; ISO reference rule (term word on first-level
+  references only).
+- `multi-annex-tree` — per-carrier counter restart across annexes
+  (A.1, B.1); conditional plural templates for two notes / two examples
+  under one clause (`NOTE 1`, `NOTE 2`); a note inside an annex resolves
+  no labeller and stays unlabeled (absent from the expected map);
+  annex subfigures resolve `%pn` through the element-type fallback.
+- `list-levels-tree` — four ordered list item levels (`a)`, `1)`,
+  `i)`, `a)`), restart per parent item and per list; em-dash bullets
+  for unordered items.
+- `vocab-tree` — profile `vocab-label-style.yaml`: term words are
+  `{key}` tokens resolved through the host labels dictionary with the
+  English default vocabulary fallback. Two runs: `vocab-tree-labels.json`
+  (no labels) and `vocab-tree-labels-fr.json` (labels from
+  `documents/labels-fr.json`: Article/Annexe/Illustration).
+
 ## Sync
 
 Vectors are generated from the reference implementation's conformance
