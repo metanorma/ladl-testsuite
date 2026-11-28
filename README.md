@@ -68,7 +68,7 @@ key by element id with `assignment` and `reference` forms.
   French division terms — Article, Paragraphe, Annexe — plus the
   French publishing terms Figure, Tableau, Formule, EXEMPLE).
 - **Label catalogs are Fluent messages.** Catalog values are Fluent
-  patterns resolved by the fluent-min semantics: `{ $n }`, `{ $pn }`,
+  patterns resolved by the rhoella semantics: `{ $n }`, `{ $pn }`,
   `{ $parent }` and `{ $self }` placeables bind from the labeller
   bindings, `{ message }` references resolve within the catalog,
   depth is bounded, missing variables render as their own literal.
